@@ -12,6 +12,8 @@
 
   <!-- Estilos CSS -->
   <link rel="stylesheet" href="styles.css">
+  <!-- Detalles navideños (sacar después de las fiestas) -->
+  <link rel="stylesheet" href="navidad.css">
 </head>
 <body>
 
@@ -87,6 +89,15 @@
         <img src="hero-bg.jpg" alt="JB Mates artesanal" class="hero-img-hd" decoding="async">
       </div>
       <div class="hero-overlay" aria-hidden="true"></div>
+      <!-- Adornos navideños -->
+      <div class="navidad-adornos" aria-hidden="true">
+        <div class="adorno rojo" style="left:6%; --hilo:150px; --tam:46px;"><b></b><span></span></div>
+        <div class="adorno crema solo-pc" style="left:17%; --hilo:110px; --tam:34px; animation-delay:-2s;"><b></b><span></span></div>
+        <div class="adorno oro solo-pc" style="left:26%; --hilo:210px; --tam:52px; animation-delay:-4s;"><b></b><span></span></div>
+        <div class="adorno oro solo-pc" style="right:24%; --hilo:120px; --tam:44px; animation-delay:-1s;"><b></b><span></span></div>
+        <div class="adorno rojo solo-pc" style="right:12%; --hilo:230px; --tam:54px; animation-delay:-3s;"><b></b><span></span></div>
+        <div class="adorno crema" style="right:4%; --hilo:130px; --tam:36px; animation-delay:-5s;"><b></b><span></span></div>
+      </div>
 
       <div class="hero-content">
         <p class="tagline"><span></span> TRADICIÓN Y CULTURA</p>
@@ -94,6 +105,7 @@
         <p class="description">Piezas con carácter, inspiradas en nuestras raíces y hechas para acompañar tus mejores momentos.</p>
         <div class="hero-buttons">
           <a href="#tienda" class="btn-primary">Descubrir productos <span>→</span></a>
+          <a href="#sorteo" class="btn-sorteo-hero">🎁 Sorteo de Navidad</a>
         </div>
         <p class="sub-quote">Una pausa. Una tradición. Un mate.</p>
       </div>
@@ -133,6 +145,31 @@
           <small>Consultas directas</small>
         </div>
       </article>
+    </section>
+
+    <!-- SORTEO DE NAVIDAD (sacar después de las fiestas) -->
+    <section id="sorteo" class="sorteo-section">
+      <div class="sorteo-box">
+        <a href="https://www.instagram.com/p/Dg3ERgVm8PV/" target="_blank" rel="noopener" class="sorteo-img-link" aria-label="Ir al sorteo en Instagram">
+          <img src="sorteo navidad.jpg" alt="Sorteo de Navidad JB MATES: 4 premios para tu ronda. Ganadores el 22/12" loading="lazy" width="1080" height="1350">
+        </a>
+        <div class="sorteo-info">
+          <p class="tagline"><span></span> ESTA NAVIDAD</p>
+          <h2>Sorteo de Navidad:<br>4 premios para tu ronda</h2>
+          <p>Participá desde nuestro Instagram. Anunciamos a los ganadores el 22/12.</p>
+          <ul class="sorteo-premios">
+            <li>Set matero</li>
+            <li>Mates</li>
+            <li>Descuentos</li>
+          </ul>
+          <div class="sorteo-cuenta" id="sorteoCuenta" aria-live="polite">
+            <div><strong data-d>–</strong><small>días</small></div>
+            <div><strong data-h>–</strong><small>horas</small></div>
+            <div><strong data-m>–</strong><small>min</small></div>
+          </div>
+          <a href="https://www.instagram.com/p/Dg3ERgVm8PV/" target="_blank" rel="noopener" class="btn-primary">Participar en Instagram <span>→</span></a>
+        </div>
+      </div>
     </section>
 
     <!-- Sección Tienda -->
@@ -1071,5 +1108,6 @@
       window.open(url, '_blank');
     }
   </script>
+  <script src="navidad.js"></script>
 </body>
 </html>

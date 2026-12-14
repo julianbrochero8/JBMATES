@@ -1,0 +1,306 @@
+/* ==========================================================================
+   JB MATES - Detalles navideños (temporada 2026)
+   Para sacarlos después de las fiestas: borrar las líneas de navidad.css,
+   navidad.js y la sección "SORTEO DE NAVIDAD" de index.html.
+   ========================================================================== */
+:root {
+  --xmas-red: #b3261e;
+  --xmas-green: #13301f;
+  --xmas-cream: #f5ece0;
+}
+
+/* --- Guirnalda de luces bajo el encabezado --- */
+.navidad-luces {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 14px;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.navidad-luces::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 1px;
+  background: rgba(212, 175, 55, 0.35);
+}
+
+.navidad-luces i {
+  width: 7px;
+  height: 10px;
+  margin-top: 3px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--gold);
+  box-shadow: 0 0 8px 2px rgba(212, 175, 55, 0.55);
+  animation: luz-titila 2.4s ease-in-out infinite;
+}
+
+.navidad-luces i:nth-child(3n+1) {
+  background: #e0453b;
+  box-shadow: 0 0 8px 2px rgba(224, 69, 59, 0.55);
+  animation-delay: 0.8s;
+}
+
+.navidad-luces i:nth-child(3n+2) {
+  background: var(--xmas-cream);
+  box-shadow: 0 0 8px 2px rgba(245, 236, 224, 0.5);
+  animation-delay: 1.6s;
+}
+
+@keyframes luz-titila {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* --- Bolas colgantes en el inicio --- */
+.navidad-adornos {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.adorno {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: adorno-mece 6s ease-in-out infinite;
+}
+
+.adorno::before {
+  content: "";
+  width: 1px;
+  height: var(--hilo, 140px);
+  background: rgba(212, 175, 55, 0.75);
+}
+
+.adorno b {
+  width: 9px;
+  height: 7px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+.adorno span {
+  width: var(--tam, 40px);
+  height: var(--tam, 40px);
+  border-radius: 50%;
+  background: var(--color, var(--xmas-red));
+  box-shadow: inset -7px -7px 0 rgba(0, 0, 0, 0.18), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.adorno.rojo { --color: var(--xmas-red); }
+.adorno.oro { --color: #d9b56a; }
+.adorno.crema { --color: var(--xmas-cream); }
+
+@keyframes adorno-mece {
+  0%, 100% { transform: rotate(2deg); }
+  50% { transform: rotate(-2deg); }
+}
+
+/* --- Botón secundario del inicio --- */
+.btn-sorteo-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.9rem 1.8rem;
+  border-radius: 50px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: var(--transition);
+}
+
+.btn-sorteo-hero:hover {
+  background: rgba(212, 175, 55, 0.12);
+  transform: translateY(-2px);
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+/* --- Sección del sorteo --- */
+.sorteo-section {
+  padding: 6rem 5% 2rem;
+}
+
+.sorteo-box {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) 1fr;
+  gap: 3.5rem;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem;
+  border-radius: 22px;
+  background: radial-gradient(circle at 85% 15%, rgba(179, 38, 30, 0.18), transparent 45%),
+              linear-gradient(145deg, #142b1d 0%, #0f1f15 100%);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.sorteo-img-link {
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+  transition: var(--transition);
+}
+
+.sorteo-img-link:hover {
+  transform: translateY(-4px) rotate(-0.5deg);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+
+.sorteo-img-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sorteo-info h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+.sorteo-info p {
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.sorteo-premios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.8rem;
+  list-style: none;
+}
+
+.sorteo-premios li {
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--gold);
+  border-radius: 50px;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sorteo-cuenta {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+}
+
+.sorteo-cuenta div {
+  min-width: 72px;
+  padding: 0.7rem 0.5rem;
+  text-align: center;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.sorteo-cuenta strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.8rem;
+  color: var(--gold);
+  line-height: 1.1;
+}
+
+.sorteo-cuenta small {
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.sorteo-cuenta.terminado {
+  display: block;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* --- Nieve --- */
+.navidad-nieve {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  overflow: hidden;
+}
+
+.navidad-nieve i {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  animation: nieve-cae linear infinite;
+}
+
+@keyframes nieve-cae {
+  to { transform: translate3d(var(--deriva, 30px), 105vh, 0); }
+}
+
+/* --- Celular --- */
+@media (max-width: 900px) {
+  .sorteo-box {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 1.5rem;
+  }
+
+  .sorteo-img-link {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .adorno.solo-pc {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .sorteo-section {
+    padding: 4rem 1rem 1rem;
+  }
+
+  .sorteo-cuenta div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .adorno::before {
+    height: calc(var(--hilo, 140px) * 0.8);
+  }
+
+  .adorno span {
+    width: calc(var(--tam, 40px) * 0.75);
+    height: calc(var(--tam, 40px) * 0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navidad-nieve { display: none; }
+  .adorno, .navidad-luces i { animation: none; }
+}
