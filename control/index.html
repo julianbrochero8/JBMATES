@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="JB Control">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="icon" href="logo.png">
+<meta name="robots" content="noindex, nofollow">
 <title>JB Mates Control</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -172,6 +173,8 @@
     margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted);
   }
   .total-linea strong { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .copia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button.guardar.secundario { background: none; color: var(--gold); border: 1px solid var(--gold); }
   .ejemplo { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
   .ejemplo button { font: inherit; background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; cursor: pointer; }
 
@@ -265,6 +268,16 @@
       <p class="ejemplo" id="avisoEjemploC" hidden>Estos son ejemplos para que veas cómo queda. <button type="button" id="borrarEjemplosC">Borrarlos</button></p>
     </section>
   </div>
+
+  <section class="card">
+    <h2>Copia de seguridad<span>Tus datos se guardan solo en este navegador. Descargá una copia cada tanto.</span></h2>
+    <div class="copia">
+      <button class="guardar" type="button" id="descargarCopia">Descargar copia</button>
+      <button class="guardar secundario" type="button" id="abrirCopia">Restaurar copia</button>
+      <input type="file" id="archivoCopia" accept=".json,application/json" hidden>
+    </div>
+    <p class="ejemplo" id="avisoCopia" role="status" hidden></p>
+  </section>
 </div>
 
 <script>
@@ -443,6 +456,49 @@
     $('cNombre').focus();
   });
   $('borrarEjemplosC').onclick = () => { compras = compras.filter((c) => !c.ejemplo); guardarCompras(); pintarCompras(); };
+
+  // ---------- Copia de seguridad ----------
+  function avisarCopia(texto) { $('avisoCopia').textContent = texto; $('avisoCopia').hidden = false; }
+
+  $('descargarCopia').onclick = () => {
+    const v = ventas.filter((x) => !x.ejemplo), c = compras.filter((x) => !x.ejemplo);
+    if (!v.length && !c.length) { avisarCopia('Todavía no cargaste ventas ni compras para guardar.'); return; }
+    const datos = { tipo: 'jbmates-control', fecha: new Date().toISOString(), ventas: v, compras: c };
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }));
+    enlace.download = 'jbmates-copia-' + new Date().toLocaleDateString('sv-SE') + '.json';
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);
+    avisarCopia(`Copia lista: ${v.length} ventas y ${c.length} compras.`);
+  };
+
+  // Solo acepta los campos esperados, con números válidos
+  const num = (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+  function limpiar(lista, campos) {
+    if (!Array.isArray(lista)) throw new Error('formato');
+    return lista.map((x) => {
+      if (!x || typeof x.nombre !== 'string' || !['id', 'fecha', ...campos].every((k) => num(x[k]))) throw new Error('formato');
+      return Object.fromEntries(['id', 'nombre', 'fecha', ...campos].map((k) => [k, x[k]]));
+    });
+  }
+
+  $('abrirCopia').onclick = () => $('archivoCopia').click();
+  $('archivoCopia').onchange = async (e) => {
+    const archivo = e.target.files[0];
+    e.target.value = '';
+    if (!archivo) return;
+    let v, c;
+    try {
+      const datos = JSON.parse(await archivo.text());
+      if (datos.tipo !== 'jbmates-control') throw new Error('formato');
+      v = limpiar(datos.ventas, ['costo', 'precio']);
+      c = limpiar(datos.compras.map((x) => ({ ...x, cantidad: x.cantidad || 1 })), ['costo', 'cantidad', 'margen']);
+    } catch (err) { avisarCopia('Ese archivo no es una copia válida de JB Control. No se cambió nada.'); return; }
+    if (!confirm(`La copia tiene ${v.length} ventas y ${c.length} compras. Va a reemplazar lo que hay ahora. ¿Seguimos?`)) return;
+    ventas = v; compras = c;
+    guardar(); guardarCompras(); pintar(); pintarCompras();
+    avisarCopia('Listo, se restauró la copia.');
+  };
 
   pintar();
   pintarCompras();

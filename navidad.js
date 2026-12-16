@@ -1,5 +1,11 @@
 // JB MATES - Detalles navideños y cuenta regresiva del sorteo
 (function () {
+  // Desde el 7/1 (después de Reyes) la web vuelve sola a su estilo normal
+  if (Date.now() >= new Date('2027-01-07T00:00:00-03:00').getTime()) {
+    document.querySelectorAll('.navidad-adornos, .btn-sorteo-hero, #sorteo').forEach((el) => el.remove());
+    return;
+  }
+
   // Guirnalda de luces bajo el encabezado
   const header = document.querySelector('header');
   if (header) {
@@ -40,6 +46,8 @@
       const resta = fin - Date.now();
       if (resta <= 0) {
         cuenta.classList.add('terminado');
+        const boton = document.getElementById('sorteoBoton');
+        if (boton) boton.firstChild.textContent = 'Ver ganadores en Instagram ';
         cuenta.textContent = resta > -86400000
           ? '¡Hoy anunciamos a los ganadores! Seguinos en Instagram.'
           : '¡El sorteo ya se realizó! Mirá los ganadores en nuestro Instagram.';
