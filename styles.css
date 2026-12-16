@@ -1656,3 +1656,20 @@ footer .footer-proveedor a {
 footer .footer-proveedor a:hover {
   text-decoration: underline;
 }
+
+/* Caja de precio del detalle: más aire en celulares */
+@media (max-width: 480px) {
+  .det-precio-box {
+    padding: 1rem;
+    gap: 8px;
+  }
+
+  .det-precio-box .det-precio-final {
+    font-size: 1.5rem;
+  }
+
+  .det-precio-box .det-precio-right {
+    padding-left: 0.7rem;
+    padding-right: 0.7rem;
+  }
+}
