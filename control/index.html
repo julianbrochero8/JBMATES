@@ -178,6 +178,24 @@
   .ejemplo { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
   .ejemplo button { font: inherit; background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; cursor: pointer; }
 
+  .buscador { position: relative; }
+  .sugerencias {
+    position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; z-index: 10;
+    display: grid; max-height: 280px; overflow-y: auto;
+    background: var(--field); border: 1px solid var(--gold); border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.45);
+  }
+  .sugerencias button {
+    font: inherit; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 13px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
+  }
+  .sugerencias button:first-child { border-top: 0; }
+  .sugerencias button:hover { background: var(--gold-soft); }
+  .sugerencias span { font-weight: 600; overflow-wrap: anywhere; }
+  .sugerencias small { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pista { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
+  .pista strong { color: var(--gold); font-variant-numeric: tabular-nums; }
+
   @media (max-width: 460px) {
     .row { grid-template-columns: 1fr 1fr; }
     .resultado { grid-column: 1 / -1; }
@@ -208,11 +226,14 @@
     </div>
 
     <section class="card">
-      <h2>Cargar venta<span>El margen se calcula sobre lo que te salió el mate.</span></h2>
+      <h2>Cargar venta<span>Escribí el producto y te traigo cuánto te salió. Vos solo ponés a cuánto lo vendiste.</span></h2>
       <form id="form" autocomplete="off">
-        <label>Nombre del mate
-          <input id="nombre" type="text" placeholder="Ej: Imperial bronce" required>
-        </label>
+        <div class="buscador">
+          <label>Producto
+            <input id="nombre" type="text" placeholder="Escribí y elegí de tu lista" required>
+          </label>
+          <div class="sugerencias" id="sugerencias" hidden></div>
+        </div>
         <div class="row">
           <label>Me salió ($)
             <input id="costo" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
@@ -222,6 +243,7 @@
           </label>
           <div class="resultado" id="margenVivo" aria-live="polite">–<small>MARGEN</small></div>
         </div>
+        <p class="pista" id="pista" hidden></p>
         <p class="error" id="error" hidden></p>
         <button class="guardar" type="submit">Guardar venta</button>
       </form>
@@ -357,6 +379,73 @@
   $('costo').addEventListener('input', actualizarVivo);
   $('precio').addEventListener('input', actualizarVivo);
 
+  // ---------- Buscador de productos (sale de Compras y de ventas anteriores) ----------
+  const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  function catalogo() {
+    const mapa = new Map();
+    [...ventas].sort((a, b) => a.fecha - b.fecha)
+      .forEach((v) => mapa.set(norm(v.nombre), { nombre: v.nombre, costo: v.costo, margen: null }));
+    // Lo que cargaste en Compras manda: es el costo real más reciente
+    [...compras].sort((a, b) => a.fecha - b.fecha)
+      .forEach((c) => mapa.set(norm(c.nombre), { nombre: c.nombre, costo: c.costo, margen: c.margen }));
+    return [...mapa.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  }
+  let costoAuto = false;
+  let coincidencias = [];
+  function completar(p, saltarAPrecio) {
+    $('nombre').value = p.nombre;
+    $('costo').value = p.costo;
+    costoAuto = true;
+    const sug = p.margen != null ? precioPara(p.costo, p.margen) : null;
+    $('precio').placeholder = sug ? String(Math.round(sug)) : '0';
+    const pista = $('pista');
+    pista.innerHTML = 'Te salió <strong>' + plata.format(p.costo) + '</strong>' +
+      (sug ? ' · con tu ' + Math.round(p.margen) + '% vendelo a <strong>' + plata.format(sug) + '</strong>' : '');
+    pista.hidden = false;
+    $('sugerencias').hidden = true;
+    actualizarVivo();
+    if (saltarAPrecio) $('precio').focus();
+  }
+  function limpiarAuto() {
+    if (costoAuto) { $('costo').value = ''; costoAuto = false; }
+    $('pista').hidden = true;
+    $('precio').placeholder = '0';
+    actualizarVivo();
+  }
+  function buscar() {
+    const q = norm($('nombre').value);
+    const todos = catalogo();
+    const exacto = q ? todos.find((p) => norm(p.nombre) === q) : null;
+    if (exacto) completar(exacto, false); else limpiarAuto();
+    coincidencias = (q ? todos.filter((p) => norm(p.nombre).includes(q)) : todos).slice(0, 8);
+    const caja = $('sugerencias');
+    caja.innerHTML = '';
+    if (!coincidencias.length || (exacto && coincidencias.length === 1)) { caja.hidden = true; return; }
+    coincidencias.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<span></span><small></small>';
+      b.querySelector('span').textContent = p.nombre;
+      b.querySelector('small').textContent = 'te salió ' + plata.format(p.costo);
+      b.addEventListener('mousedown', (e) => e.preventDefault());
+      b.addEventListener('click', () => completar(p, true));
+      caja.appendChild(b);
+    });
+    caja.hidden = false;
+  }
+  $('nombre').addEventListener('input', buscar);
+  $('nombre').addEventListener('focus', buscar);
+  $('nombre').addEventListener('blur', () => setTimeout(() => { $('sugerencias').hidden = true; }, 150));
+  $('nombre').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !$('sugerencias').hidden && coincidencias.length) {
+      e.preventDefault();
+      completar(coincidencias[0], true);
+    } else if (e.key === 'Escape') {
+      $('sugerencias').hidden = true;
+    }
+  });
+  $('costo').addEventListener('input', () => { costoAuto = false; });
+
   $('form').addEventListener('submit', (e) => {
     e.preventDefault();
     const nombre = $('nombre').value.trim();
@@ -372,7 +461,7 @@
     ventas = ventas.filter((v) => !v.ejemplo);
     ventas.push({ id: Date.now(), nombre, costo, precio, fecha: Date.now() });
     guardar(); pintar();
-    e.target.reset(); actualizarVivo();
+    e.target.reset(); limpiarAuto();
     $('nombre').focus();
   });
   $('borrarEjemplos').onclick = () => { ventas = ventas.filter((v) => !v.ejemplo); guardar(); pintar(); };
